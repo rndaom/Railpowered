@@ -10,16 +10,26 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import socket
+import sys
 import threading
 import time
 import unittest
 
-import runtime_support  # noqa: F401  (sys.path)
+_TESTS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _TESTS_DIR not in sys.path:
+    sys.path.insert(0, _TESTS_DIR)
 
-from mc_host.proxy import MESSAGES, SleepProxy
+import runtime_support  # noqa: E402, F401  (sys.path)
 
-from . import driver, mcproto
+from mc_host.proxy import MESSAGES, SleepProxy  # noqa: E402
+
+try:
+    from . import driver, mcproto
+except ImportError:
+    import driver  # type: ignore[no-redef]
+    import mcproto  # type: ignore[no-redef]
 
 
 class ProxyClientTest(unittest.TestCase):

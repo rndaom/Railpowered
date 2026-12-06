@@ -1,14 +1,20 @@
 version: 2
 updates:
-  # Workflow actions are pinned to major versions; this proposes new majors.
+  # Workflow actions are pinned to commit SHAs with version comments; this proposes updates.
   # The Temurin JREs have their own weekly check (workflows/jre-updates.yml).
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
   # The ubuntu:24.04 base is pinned by digest in the Dockerfile; this
-  # proposes the new digest when Canonical republishes the tag.
+  # proposes the new digest when Canonical republishes the tag, while ignoring
+  # newer releases (> 24.04) such as 25.10/26.04.
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: ubuntu
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
