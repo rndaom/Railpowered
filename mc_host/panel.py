@@ -99,10 +99,10 @@ class PanelServer(ThreadingHTTPServer):
     per_client = 16
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
         general = self.max_connections - self.health_slots - self.session_slots
         if general < 1:
             raise ValueError("max_connections must leave at least one general slot")
+        super().__init__(*args, **kwargs)
         self._pools = {
             "general": threading.BoundedSemaphore(general),
             "session": threading.BoundedSemaphore(self.session_slots) if self.session_slots else None,

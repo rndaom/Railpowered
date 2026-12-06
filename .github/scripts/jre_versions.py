@@ -9,8 +9,9 @@ SHA-256 of the Linux tarball for amd64 and arm64:
     ARG JRE21_SHA256_ARM64=...
 
 Usage:
-    python3 .github/scripts/jre_versions.py            # report; exit 1 if outdated
-    python3 .github/scripts/jre_versions.py --write    # update the Dockerfile in place
+    python3 .github/scripts/jre_versions.py                  # report; exit 1 if outdated
+    python3 .github/scripts/jre_versions.py --allow-arch-lag # skip lagging majors with a warning
+    python3 .github/scripts/jre_versions.py --write          # update the Dockerfile in place
 
 Exit codes: 0 up to date (or written), 1 newer releases exist, 2 error.
 Standard library only.
@@ -70,40 +71,73 @@ def latest(major: int, arch: str) -> tuple[str, str]:
     raise RuntimeError(f"No Linux {arch} JRE tarball found for Java {major}")
 
 
-def wanted() -> dict[str, str]:
+class ArchLagError(RuntimeError):
+    """Raised when amd64 and arm64 releases for a major version do not match."""
+
+
+def wanted(
+    current: dict[str, str] | None = None,
+    allow_arch_lag: bool = False,
+    warnings: list[str] | None = None,
+) -> dict[str, str]:
     values: dict[str, str] = {}
     for major in MAJORS:
+        arch_values: dict[str, str] = {}
         releases = set()
         for suffix, arch in ARCHES.items():
             release, checksum = latest(major, arch)
             releases.add(release)
-            values[f"JRE{major}_SHA256_{suffix}"] = checksum
+            arch_values[f"JRE{major}_SHA256_{suffix}"] = checksum
         if len(releases) != 1:
             # amd64 and arm64 builds can land days apart; wait for both.
-            raise RuntimeError(
+            message = (
                 f"Java {major}: amd64 and arm64 differ ({', '.join(sorted(releases))}); try again later"
             )
+            if allow_arch_lag and current is not None:
+                if warnings is not None:
+                    warnings.append(message)
+                values[f"JRE{major}_RELEASE"] = current[f"JRE{major}_RELEASE"]
+                for suffix in ARCHES:
+                    key = f"JRE{major}_SHA256_{suffix}"
+                    values[key] = current[key]
+                continue
+            raise ArchLagError(message)
+        values.update(arch_values)
         values[f"JRE{major}_RELEASE"] = releases.pop()
     return values
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--write", action="store_true", help="update the Dockerfile in place")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--allow-arch-lag",
+        action="store_true",
+        help="warn and skip a Java major when amd64 and arm64 releases differ",
+    )
+    args = parser.parse_args(argv)
 
     with open(DOCKERFILE, encoding="utf-8") as handle:
         text = handle.read()
     current = pinned(text)
+    warnings: list[str] = []
     try:
-        target = wanted()
+        target = wanted(current=current, allow_arch_lag=args.allow_arch_lag, warnings=warnings)
     except (OSError, urllib.error.URLError, RuntimeError, ValueError, KeyError) as exc:
+        if isinstance(exc, urllib.error.HTTPError):
+            exc.close()
         print(f"Could not query the Adoptium API: {exc}", file=sys.stderr)
         return 2
 
+    for warning in warnings:
+        print(f"Warning: {warning}", file=sys.stderr)
+
     changes = [name for name in sorted(target) if current[name] != target[name]]
     if not changes:
-        print("The Temurin JREs pinned in the Dockerfile are the latest GA releases.")
+        if warnings:
+            print("No complete multi-arch Temurin JRE updates are ready yet.")
+        else:
+            print("The Temurin JREs pinned in the Dockerfile are the latest GA releases.")
         return 0
 
     print("Newer Eclipse Temurin JREs are available:\n")

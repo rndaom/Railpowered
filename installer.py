@@ -700,6 +700,8 @@ def _http_get(url: str, timeout: float = 20, max_bytes: int = MAX_JSON_BYTES) ->
             body = exc.read(4096) or b""
         except Exception:
             body = b""
+        finally:
+            exc.close()
         return int(exc.code), body
     except (urllib.error.URLError, OSError, http.client.HTTPException, ValueError) as exc:
         host = urlparse(url).netloc or url
@@ -856,6 +858,7 @@ def download_file(
             raise
         except urllib.error.HTTPError as exc:
             last_error = exc
+            exc.close()
             if 400 <= exc.code < 500 and exc.code not in (408, 425, 429):
                 raise InstallError(
                     f"Couldn't download {label}: the server answered HTTP {exc.code}.",

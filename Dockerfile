@@ -24,20 +24,20 @@ RUN apt-get update \
 
 # Release names as the Adoptium API reports them (release_name), plus the
 # SHA-256 of each Linux JRE tarball for x64 (amd64) and aarch64 (arm64).
-ARG JRE8_RELEASE=jdk8u512-b09
-ARG JRE8_SHA256_AMD64=57468dc8bfd71dd0578d9717e63a8c13b9efe0a2f2c85c2a13966d1c0f9b1e5f
-ARG JRE8_SHA256_ARM64=9b45f49bc6e54cf9170aebe0ee45f48a833222325cb3b2d6d21220eee4c5207b
+ARG JRE8_RELEASE=jdk8u514-b01
+ARG JRE8_SHA256_AMD64=b3e38dc60261a548fe83d297bf6faf7880f1b84f7d48e5741f3c6f3c3021cd4d
+ARG JRE8_SHA256_ARM64=5669548cd06075421e2c1f8c9e9430f4f5c25179f1a72ed3bb25358f8070ad74
 # Java 17: what Mojang declares for 1.17-1.20.4; older Forge/ModLauncher
 # builds for those versions refuse to start on Java 21.
-ARG JRE17_RELEASE=jdk-17.0.21+9
-ARG JRE17_SHA256_AMD64=9f41bf88c7900c7097444a1bdeb84146ae692bc08842490ab098063c74bf9a8a
-ARG JRE17_SHA256_ARM64=1114f09d6174f54270c3117410b5e4022b43ebc0b43b751af08b927c55ed7bb5
-ARG JRE21_RELEASE=jdk-21.0.13+9
-ARG JRE21_SHA256_AMD64=a535a1df9c6284d9618872984e026ae0352d1f7e9e0605425c0e6114f47351dd
-ARG JRE21_SHA256_ARM64=b1734db7ade49c3f6acc6ae06233b8c2dd90e3e2f00f67000ae1c972aaa64d8c
-ARG JRE25_RELEASE=jdk-25.0.5+8
-ARG JRE25_SHA256_AMD64=6fac98f0c8202efc3135a9e9e42aa61963ec42d1c5cbb40caf231e7b14a24ef6
-ARG JRE25_SHA256_ARM64=963931723891302ebb2687178532c3d793d71e2577cd058061c7efb396140a86
+ARG JRE17_RELEASE=jdk-17.0.21.1+2
+ARG JRE17_SHA256_AMD64=5a092a0bc21de4c3d855480edd7945be9cfe157b38cdb84dac280511893bb009
+ARG JRE17_SHA256_ARM64=ed968eb2cde06ba38c3d957956cab7faced9181aaeebed4904f89e2e6efa8d11
+ARG JRE21_RELEASE=jdk-21.0.13.1+2
+ARG JRE21_SHA256_AMD64=18f44fab9065217f3ba61d0eef8a7b5f3c3713aa7293001b0d4ac10ede3850f0
+ARG JRE21_SHA256_ARM64=52bc58323d9266538a6361a3cf8365fc1186dd9510d7f33f623681c4aabb7e72
+ARG JRE25_RELEASE=jdk-25.0.5.1+2
+ARG JRE25_SHA256_AMD64=2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf
+ARG JRE25_SHA256_ARM64=c6161dcfb365024fbfbcda265343d562d6f821c78dd8e7aeaeaf294893f6ff8b
 # Set by BuildKit for the platform being built; Railway builds amd64.
 ARG TARGETARCH
 
@@ -87,10 +87,10 @@ RUN if id -u ubuntu >/dev/null 2>&1; then userdel --remove ubuntu || true; fi \
 COPY --from=jre /opt/java /opt/java
 
 # Declared after the apt layers so a JRE bump does not invalidate them.
-ARG JRE8_RELEASE=jdk8u512-b09
-ARG JRE17_RELEASE=jdk-17.0.21+9
-ARG JRE21_RELEASE=jdk-21.0.13+9
-ARG JRE25_RELEASE=jdk-25.0.5+8
+ARG JRE8_RELEASE=jdk8u514-b01
+ARG JRE17_RELEASE=jdk-17.0.21.1+2
+ARG JRE21_RELEASE=jdk-21.0.13.1+2
+ARG JRE25_RELEASE=jdk-25.0.5.1+2
 
 LABEL org.opencontainers.image.title="Railpowered" \
       org.opencontainers.image.description="One-click Railway template for a Minecraft server that sleeps when empty, wakes when a friend joins, and comes with a web dashboard." \
