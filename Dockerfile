@@ -12,7 +12,7 @@
 # To bump a JRE, run `python3 .github/scripts/jre_versions.py --write`
 # (a weekly workflow opens an issue when a newer GA release exists).
 
-FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS jre
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS jre
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -66,7 +66,7 @@ RUN set -eu; \
     fetch 25 "$JRE25_RELEASE" "$sha25"
 
 
-FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS runtime
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS runtime
 
 # python3: the manager (stdlib only, 3.12 on Ubuntu 24.04).
 # ca-certificates: HTTPS to Mojang, Fabric, Forge and Modrinth at runtime.
